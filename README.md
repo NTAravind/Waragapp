@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RAG App
 
-## Getting Started
+This is a practice AI dev project built on Next.js, React, Supabase, and Meta WhatsApp integration. It is intended as a learning application for building a retrieval-augmented generation (RAG) workflow and connecting an AI assistant to WhatsApp.
 
-First, run the development server:
+## What this project does
+
+- Ingests text into a vector store via Supabase and embeddings.
+- Uses a RAG-style query to retrieve contextual data for a user prompt.
+- Receives WhatsApp webhook messages from Meta and stores conversation history in memory.
+- Sends WhatsApp replies using Gemini via the `ai` and `@ai-sdk/google` packages.
+- Demonstrates an AI dev practice flow, not a production-ready application.
+
+## Key files and routes
+
+- `app/api/ingest/route.ts`
+  - Accepts `POST` requests with `{ text }`.
+  - Stores text chunks in the RAG ingestion pipeline.
+
+- `app/api/whatsapp/webhooks/route.ts`
+  - Handles WhatsApp webhook verification and incoming messages.
+  - Adds incoming user messages to an in-memory conversation store.
+  - Forwards the phone number to `app/api/whatsapp/sendmessage` to generate a reply.
+
+- `app/api/whatsapp/sendmessage/route.ts`
+  - Reads conversation history from `lib/store.ts`.
+  - Uses `lib/rag/answer.ts` to query Supabase for context.
+  - Calls Gemini to generate a reply and sends it to the WhatsApp API.
+
+- `lib/rag/answer.ts`
+  - Embeds the incoming question.
+  - Uses Supabase RPC `match_documents` to fetch relevant content.
+
+- `lib/store.ts`
+  - Keeps a temporary in-memory message history keyed by phone number.
+
+## Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create environment variables in a `.env.local` file:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-key
+WHATSAPP_API_KEY=your-whatsapp-api-token
+WHATSAPP_VERIFY_TOKEN=your-whatsapp-verify-token
+```
+
+3. Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open the app in your browser at `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Notes for AI dev practice
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- This app is meant for experimentation and learning.
+- Message history is stored in memory and is not persisted across server restarts.
+- The WhatsApp webhook verifies requests using a token and then triggers AI response generation.
+- The current front-end is a starter Next.js page; most logic lives in API routes and backend helpers.
 
-## Learn More
+## Useful commands
 
-To learn more about Next.js, take a look at the following resources:
+- `npm run dev` — start the local development server
+- `npm run build` — build the app for production
+- `npm run start` — run the built app
+- `npm run lint` — check code quality with ESLint
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Important
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This is a practice project for AI development. Do not use this as-is for production messaging or sensitive data handling.
